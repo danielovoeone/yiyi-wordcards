@@ -50,7 +50,7 @@ function logWord(i,g,quiz=false){
  if(entry.rank===0)stat.m--
  if(rank===0)stat.m++
  entry.rank=rank
- if(pass&&!quiz&&g!==3){d.appleStep=(d.appleStep||0)+1;if(d.appleStep>=5){d.appleStep=0;d.food++}}
+ if(pass&&!quiz&&g!==3)d.food++
  if(level()>before&&level()%5===0&&!d.gifts.includes(level())){d.gifts.push(level());d.food+=5;}
  save()
  return !old&&milestones.find(m=>m.n===known().length)
@@ -291,15 +291,16 @@ Page({
 register('')
 function renderPig({count,food,level,growth}){
  const ranks=[[0,'奶糖'],[10,'萌芽'],[20,'好奇'],[30,'勤奋'],[40,'聪明'],[50,'闪光'],[60,'勇敢'],[70,'灵感'],[80,'智慧'],[90,'星光'],[100,'阅读家'],[150,'探险家'],[200,'词汇达人'],[300,'故事家'],[500,'优秀'],[800,'冒险家'],[1000,'千词'],[1500,'书香'],[2000,'博学'],[2500,'学霸'],[3000,'学者'],[3500,'硕士'],[4000,'博士'],[4500,'教授'],[5000,'传奇'],[words.length,'满贯']]
- let index=0; while(ranks[index+1]&&count>=ranks[index+1][0])index++
+ const apples=d.fed||0
+ let index=0; while(ranks[index+1]&&apples>=ranks[index+1][0])index++
  const [min,title]=ranks[index],next=ranks[index+1]
  const single=root.querySelector('[data-a="feed"]')
  const badge=document.createElement('div')
  badge.className='pigProgress'
  badge.innerHTML=`<div class="pigTitle">Lv.${level}　${title}小猪</div>
- <div class="line"><span>已背 ${count} 词</span><span>成长值 ${growth}</span></div>
- <progress aria-label="头衔进度" value="${next?count-min:1}" max="${next?next[0]-min:1}"></progress>
- <div>${next?'再背 '+(next[0]-count)+' 词，解锁「'+next[1]+'小猪」':'已解锁全部头衔'}</div>`
+ <div class="line"><span>已背 ${count} 词</span><span>已喂 ${apples} 颗苹果</span></div>
+ <progress aria-label="头衔进度" value="${next?apples-min:1}" max="${next?next[0]-min:1}"></progress>
+ <div>${next?'再喂 '+(next[0]-apples)+' 颗苹果，解锁「'+next[1]+'小猪」':'已解锁全部头衔'}</div>`
  single.previousElementSibling.replaceWith(badge)
  const buttons=document.createElement('div')
  buttons.className='feedActions'
