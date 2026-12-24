@@ -84,7 +84,7 @@ button{display:flex;align-items:center;gap:10px;border:none;background:none;font
 .feedback p{margin:0;white-space:pre-line}
 .pigProgress,.appleStock{font-size:14px;color:#73535f}
 .pigProgress{max-width:420px;margin:0 auto}
-.pigTitle{display:inline-block;margin:8px auto 14px;background:#ffe9ee;color:#a62f53;border-radius:20px;font-size:16px;font-weight:650;padding:5px 15px}
+.pigTitle{display:inline-flex;align-items:center;gap:6px;margin:8px auto 14px;background:#ffe9ee;color:#a62f53;border-radius:20px;font-size:16px;font-weight:650;padding:5px 15px;cursor:pointer}
 .pigProgress progress{display:block;width:100%;height:9px;border:0;border-radius:8px;background:#f9e7eb;overflow:hidden;appearance:none;margin:7px auto}
 .pigProgress progress::-webkit-progress-bar{background:#f9e7eb}
 .pigProgress progress::-webkit-progress-value{background:#f57196;border-radius:8px}
@@ -104,9 +104,12 @@ button{display:flex;align-items:center;gap:10px;border:none;background:none;font
 .playback input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:#bc345d;border-radius:50%}
 .playback input::-moz-range-thumb{width:14px;height:14px;background:#bc345d;border:0;border-radius:50%}
 .playback output{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.rankLadder{text-align:center}
-.rankLadder .title{margin-bottom:2px}
-.rankLadder .small{margin-bottom:12px}
+.rankLink{font-size:12px;color:#c15478;font-weight:600}
+.rankVeil{position:fixed;inset:0;z-index:60;background:rgba(62,37,49,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+.rankSheet{background:#fff8f9;border-radius:22px;max-width:440px;width:100%;max-height:82vh;overflow:auto;padding:16px 16px 20px;text-align:center}
+.sheetHead .title{margin:0;font-size:18px}
+.sheetHead button{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:#ffe4ec;color:#a32c53;font-size:26px;line-height:1;cursor:pointer}
+.rankSheet .small{margin:8px 0 14px}
 .rankGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .rankItem{border:1px solid #f3d9e1;border-radius:13px;padding:9px 4px;font-size:13px;color:#694b56;background:#fff}
 .rankItem b{display:block;font-size:14px;color:#5b3c47;font-weight:650}

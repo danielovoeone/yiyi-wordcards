@@ -297,7 +297,7 @@ function renderPig({count,food,level,growth}){
  const single=root.querySelector('[data-a="feed"]')
  const badge=document.createElement('div')
  badge.className='pigProgress'
- badge.innerHTML=`<div class="pigTitle">Lv.${level}　${title}小猪</div>
+ badge.innerHTML=`<div class="pigTitle" role="button" tabindex="0" title="查看等级表">Lv.${level}　${title}小猪 <span class="rankLink">等级表 ›</span></div>
  <div class="line"><span>已背 ${count} 词</span><span>已喂 ${apples} 颗苹果</span></div>
  <progress aria-label="头衔进度" value="${next?apples-min:1}" max="${next?next[0]-min:1}"></progress>
  <div>${next?'再喂 '+(next[0]-apples)+' 颗苹果，解锁「'+next[1]+'小猪」':'已解锁全部头衔'}</div>`
@@ -318,11 +318,19 @@ function renderPig({count,food,level,growth}){
  single.onclick=single.onkeydown=null
  buttons.before(single)
 
- const panel=single.closest('.panel')
- const ladder=document.createElement('section')
- ladder.className='panel rankLadder'
- ladder.innerHTML=`<div class="title">等级表</div>
- <div class="small">总共已背 ${count} 词 · 已喂 ${apples} 颗苹果 · 当前是「${title}小猪」</div>
- <div class="rankGrid">${ranks.map(([n,name],i)=>`<div class="rankItem ${i===index?'now':i<index?'done':''}"><b>${name}小猪</b><span>${n} 词</span></div>`).join('')}</div>`
- panel.after(ladder)
+ badge.querySelector('.pigTitle').onclick=()=>showRankTable(count,apples,title,index,ranks)
+ badge.querySelector('.pigTitle').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showRankTable(count,apples,title,index,ranks)}}
+}
+
+function showRankTable(count,apples,title,current,ranks){
+ const veil=document.createElement('div')
+ veil.className='rankVeil'
+ veil.innerHTML=`<div class="rankSheet">
+  <div class="line sheetHead"><div class="title">等级表</div><button type="button" aria-label="返回">‹</button></div>
+  <div class="small">总共已背 ${count} 词 · 已喂 ${apples} 颗苹果 · 当前是「${title}小猪」</div>
+  <div class="rankGrid">${ranks.map(([n,name],i)=>`<div class="rankItem ${i===current?'now':i<current?'done':''}"><b>${name}小猪</b><span>${n} 词</span></div>`).join('')}</div>
+ </div>`
+ document.body.append(veil)
+ veil.addEventListener('click',e=>{if(e.target===veil)veil.remove()})
+ veil.querySelector('button').onclick=()=>veil.remove()
 }
