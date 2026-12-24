@@ -63,3 +63,22 @@ button{display:flex;align-items:center;gap:10px;border:none;background:none;font
 .sentenceRow span[lang]:not([hidden]){display:block;font:16px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;margin-top:7px;color:#872947}
 @media(hover:hover){.sentenceRow:hover{background:#fff5f7}}
 @media(max-width:360px){.translateTools button{padding:0 6px}.readerHeader .back{width:26px}}
+.voiceBox{margin:18px auto 12px;background:#fff6f8;border:1px solid #f4dce3;padding:14px;border-radius:18px;text-align:left;color:#51323e;line-height:1.55}
+.voiceBox time{font-variant-numeric:tabular-nums;color:#853859}
+.voiceBox button{display:block;cursor:pointer;border:0;font:600 15px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;min-height:40px;border-radius:22px;padding:8px 15px;color:#9b2850;background:#ffe3eb}
+.voiceBox .recordAnswer{background:#b82d57;color:#fff;width:100%;margin:10px 0;min-height:46px}
+.recordAnswer:before{content:'';display:inline-block;margin-right:8px;background:white;width:10px;height:10px;border-radius:50%}
+.recordAnswer.live:before{border-radius:2px}
+.voiceBox button:disabled{opacity:.54}
+.voiceBox [hidden]{display:none}
+.voiceBox audio{width:100%;margin:12px 0 0}
+.voiceState,.voiceTip{font-size:13px;color:#7b5261}
+.voiceState:not(:empty){margin-top:8px;color:#91264c}
+.voiceBox summary{cursor:pointer;font-size:14px;padding:9px 0;color:#8b3251}
+.voiceBox textarea{width:100%;resize:vertical;font:16px/1.5 system-ui;padding:10px;border:1px solid #e9bfce;border-radius:10px;color:#382c32;background:white}
+.voiceLinks{display:flex;justify-content:space-between}
+.voiceLinks button{background:none;font-size:14px;padding:5px 0}
+.feedback{background:white;border-radius:12px;padding:12px;overflow-wrap:anywhere;font-size:15px;margin:10px 0}
+.feedback b{color:#97314c;font-size:17px}
+.feedback[data-good=true] b{color:#187355}
+.feedback p{margin:0;white-space:pre-line}

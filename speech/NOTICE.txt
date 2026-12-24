@@ -1,0 +1,6 @@
+English speech recognition runs locally using OpenAI Whisper tiny.en
+https://github.com/openai/whisper (MIT)
+Quantized ONNX weights and tokenizer from https://huggingface.co/Xenova/whisper-tiny.en
+Transformers.js 2.17.2 from https://www.npmjs.com/package/@xenova/transformers (Apache-2.0)
+ONNX Runtime Web distributed with Transformers.js (MIT).
+See accompanying LICENSE files.

@@ -28,8 +28,10 @@ function Page(config){
  page.setData=function(patch){
   const focused=document.activeElement.tagName==='INPUT',pos=focused?document.activeElement.selectionStart:0
   Object.assign(page.data,patch)
+  if(Object.keys(patch).every(k=>k==="phase"||k==="playing")&&patch.phase&&page.data.page===17&&root.querySelector(".title.pink")&&!root.querySelector("[data-a=play]")?.textContent.includes("停止播放")){root.querySelector(".title.pink").textContent=patch.phase;return}
   root.replaceChildren(draw(renderWxml(page.data)))
   prepareReading(page.data)
+  mountRecorder(page.data)
   if(focused||root.querySelector('[autofocus]')){let el=root.querySelector('input');if(el){el.focus({preventScroll:true});if(el.type!=='number')el.setSelectionRange(pos,pos)}}
  }
  page.onLoad()
