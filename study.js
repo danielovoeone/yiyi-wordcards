@@ -317,4 +317,12 @@ function renderPig({count,food,level,growth}){
  single.removeAttribute('tabindex')
  single.onclick=single.onkeydown=null
  buttons.before(single)
+
+ const panel=single.closest('.panel')
+ const ladder=document.createElement('section')
+ ladder.className='panel rankLadder'
+ ladder.innerHTML=`<div class="title">等级表</div>
+ <div class="small">总共已背 ${count} 词 · 已喂 ${apples} 颗苹果 · 当前是「${title}小猪」</div>
+ <div class="rankGrid">${ranks.map(([n,name],i)=>`<div class="rankItem ${i===index?'now':i<index?'done':''}"><b>${name}小猪</b><span>${n} 词</span></div>`).join('')}</div>`
+ panel.after(ladder)
 }

@@ -104,3 +104,14 @@ button{display:flex;align-items:center;gap:10px;border:none;background:none;font
 .playback input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:#bc345d;border-radius:50%}
 .playback input::-moz-range-thumb{width:14px;height:14px;background:#bc345d;border:0;border-radius:50%}
 .playback output{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rankLadder{text-align:center}
+.rankLadder .title{margin-bottom:2px}
+.rankLadder .small{margin-bottom:12px}
+.rankGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rankItem{border:1px solid #f3d9e1;border-radius:13px;padding:9px 4px;font-size:13px;color:#694b56;background:#fff}
+.rankItem b{display:block;font-size:14px;color:#5b3c47;font-weight:650}
+.rankItem span{display:block;color:#a37b88;font-size:12px;margin-top:2px}
+.rankItem.done{background:#f7fcff;border-color:#d9e9f2}
+.rankItem.now{background:#ffe5ed;border-color:#ec8ea9}
+.rankItem.now b,.rankItem.now span{color:#8f284a}
+.rankItem.now b:after{content:" ◀ 当前";font-size:11px;color:#b6456a;margin-left:4px}
