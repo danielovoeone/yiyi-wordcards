@@ -29,16 +29,14 @@ function mountRecorder(state){
 function makeRecorder(id,set,index,practice){
  const box=document.createElement('section')
  box.className='voiceBox'
- box.innerHTML=`<div class="line"><strong>我的作答</strong><time>00:00</time></div>
- <button class="recordAnswer">开始录音</button>
- <div class="voiceTip">用英语作答，停止后自动批改。每题保留最近一次录音，仅存本机。首次识别需下载约 50 MB。</div>
+ box.innerHTML=`<div class="line"><button class="recordAnswer">开始录音</button><time hidden>00:00</time></div>
  <audio controls playsinline hidden></audio>
  <div class="voiceState" role="status"></div>
- <details><summary>输入或修正识别文字</summary>
- <textarea lang="en" rows="3" placeholder="输入你实际说出的英文" aria-label="我的英文回答"></textarea>
- <button class="remark">按文字批改</button></details>
- <div class="feedback" hidden aria-live="polite"><b></b><div></div><details><summary>对照参考</summary><p></p></details></div>
- <div class="voiceLinks"><button class="retryVoice" hidden>重新识别</button><button class="removeVoice" hidden>删除作答</button></div>`
+ <details class="voiceEdit"><summary>文字作答</summary>
+ <textarea lang="en" rows="3" aria-label="我的回答"></textarea>
+ <button class="remark">批改</button>
+ <div class="voiceLinks"><button class="retryVoice" hidden>重新识别</button><button class="removeVoice" hidden>删除作答</button></div></details>
+ <div class="feedback" hidden aria-live="polite"><b></b><div></div><details><summary>参考答案</summary><p></p></details></div>`
  const el=q=>box.querySelector(q)
  const record=el('.recordAnswer'),audio=el('audio'),status=el('.voiceState'),field=el('textarea'),feedback=el('.feedback'),remove=el('.removeVoice'),retry=el('.retryVoice'),time=el('time')
  let take={},rec,tick,worker,url,dead=false,version=0,pending=false
@@ -48,6 +46,9 @@ function makeRecorder(id,set,index,practice){
    storeTake(id,take).catch(()=>status.textContent+=' 浏览器未能保存，刷新后可能丢失。')
  }
  function grade(){
+   el('.voiceEdit summary').textContent=take.blob?'录音与文字选项':take.text?'修改回答':'文字作答'
+   el('.voiceEdit').open=false
+   el('.feedback details').open=false
    feedback.hidden=!take.text
    if(!take.text)return
    const [label,comment,ref]=evaluateSpeech(set,index,practice,take.text)
@@ -58,6 +59,7 @@ function makeRecorder(id,set,index,practice){
    feedback.dataset.good=String(label==='回答正确'||label==='要点匹配')
  }
  function render(){
+   time.hidden=true;el('.voiceEdit').hidden=false
    if(url)URL.revokeObjectURL(url)
    audio.hidden=retry.hidden=!take.blob
    if(take.blob)audio.src=url=URL.createObjectURL(take.blob)
@@ -76,8 +78,7 @@ function makeRecorder(id,set,index,practice){
  function load(saved){
    if(dead||version||!saved||field.value)return
    take=saved;render()
-   if(take.text)status.textContent=take.manual?'按输入内容批改 · 不评发音':'按识别内容批改 · 请核对文字'
-   if(!take.text&&take.blob)status.textContent='可回听录音，或点击重新识别。'
+   if(!take.text&&take.blob)el('.voiceEdit').open=true
  }
  if(takeCache.has(id))load(takeCache.get(id))
  else storeTake(id).then(load).catch(()=>status.textContent='浏览器存储不可用，可在本次练习中回听。')
@@ -99,7 +100,7 @@ function makeRecorder(id,set,index,practice){
    cancel()
    const run=version
    retry.disabled=true
-   status.textContent='正在读取录音…'
+   status.textContent='批改中…'
    const fail=message=>{
      if(run!==version)return
      cancel()
@@ -113,33 +114,32 @@ function makeRecorder(id,set,index,practice){
      const samples=buf.getChannelData(0)
      let power=0
      for(const v of samples)power+=v*v
-     if(samples.length<4800||Math.sqrt(power/samples.length)<0.002)return fail('没听清，请靠近麦克风重录或输入回答。')
-     status.textContent='正在加载本机识别模型…'
+     if(samples.length<4800||Math.sqrt(power/samples.length)<0.002)return fail('没听清，请重录。')
+     status.textContent='批改中…'
      worker=new Worker('speech/worker.js',{type:'module'})
-     const onError=()=>fail('自动识别未完成。可回听后输入英文批改，或重试。')
+     const onError=()=>fail('识别失败，请重试。')
      worker.onerror=onError
      worker.onmessage=({data})=>{
        if(dead||version!==run)return
-       if(data.busy){status.textContent='正在本机识别英文…';return}
+       if(data.busy){status.textContent='批改中…';return}
        if(data.error)return onError()
-       if(!data.text||/^\s*[[(].*[\])]\s*$/.test(data.text))return fail('未听清英文，请重录或手动输入。')
+       if(!data.text||/^\s*[[(].*[\])]\s*$/.test(data.text))return fail('没听清，请重录。')
        cancel()
        take.text=field.value=data.text;take.manual=false
        save();grade()
-       el('details').open=true
-       status.textContent='已识别 · 请核对文字。仅按内容批改，不评发音。'
+       status.textContent=''
      }
      worker.postMessage({samples})
      setTimeout(()=>{if(version===run)onError()},180000)
-   }catch{fail('这段录音无法自动识别，可以回听后输入英文。')}
+   }catch{fail('识别失败，请重试。')}
  }
  retry.onclick=recognize
  audio.onplay=()=>{if(page.data.playing)page.play('')}
- field.oninput=()=>{cancel();feedback.hidden=true;status.textContent='请点击下方按钮重新批改。'}
+ field.oninput=()=>{cancel();feedback.hidden=true;status.textContent=''}
  el('.remark').onclick=()=>{
-   if(!speechWords(field.value).length){status.textContent='请先输入英文回答。';return}
+   if(!speechWords(field.value).length){status.textContent='请输入回答。';return}
    cancel();take.manual=true;take.text=field.value.trim();remove.hidden=false;save();grade()
-   status.textContent='已按输入内容批改 · 不评发音'
+   status.textContent=''
  }
  remove.onclick=()=>{
    if(!confirm('删除这道题在本机保存的录音和作答？'))return
@@ -150,7 +150,7 @@ function makeRecorder(id,set,index,practice){
    if(rec?.state==='recording')return stop()
    if(pending)return
    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
-     status.textContent='当前浏览器无法录音，请用 Safari 或 Chrome 打开 HTTPS 网页，或输入英文。'
+     status.textContent='当前浏览器不支持录音。'
      el('details').open=true;return
    }
    pause()
@@ -176,16 +176,17 @@ function makeRecorder(id,set,index,practice){
        render();record.classList.remove('live');recognize()
      }
      rec.start()
+     time.hidden=false;el('.voiceEdit').hidden=true
      audio.hidden=feedback.hidden=true
      retry.disabled=remove.disabled=field.disabled=el('.remark').disabled=true
      record.classList.add('live')
-     record.textContent='停止录音并批改'
-     status.textContent='正在录音 · 最长 3 分钟'
+     record.textContent='停止录音'
+     status.textContent=''
      clock(0)
      tick=setInterval(()=>{const n=Math.floor((Date.now()-start)/1000);clock(n);if(n>=180)stop()},250)
    }catch{
      stream?.getTracks().forEach(t=>t.stop())
-     status.textContent='未能开启麦克风。请检查权限，或直接输入英文。'
+     status.textContent='请开启麦克风权限。'
      el('details').open=true
    }finally{pending=record.disabled=false}
  }
