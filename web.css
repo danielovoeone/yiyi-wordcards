@@ -1,0 +1,29 @@
+body{background:linear-gradient(158deg,#fff2f5,#fffcf7) fixed;padding-top:env(safe-area-inset-top)}
+header{display:none}
+.screen{max-width:700px;margin:auto;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.dock{left:50%;transform:translateX(-50%);width:min(92%,640px);z-index:5;bottom:max(12px,env(safe-area-inset-bottom))}
+.home .hero{min-height:158px;max-height:290px}
+.home .tile{min-height:108px;max-height:200px}
+.home .art{min-height:66px;max-height:140px}
+.home .top,.target{min-height:44px}
+.pill{min-height:40px;max-height:60px}
+input{font-size:16px!important}
+[data-a],button{touch-action:manipulation}
+[data-a]:focus-visible{outline:3px solid #cf456b}
+@media(max-width:375px){.screen{padding-inline:12px}.nick{max-width:66px}.top{font-size:12px}.pill{padding:0 7px;font-size:15px}}
+@media(min-width:920px){
+header{display:flex;align-items:center;height:88px;max-width:1080px;margin:auto;padding:0 32px}
+button{display:flex;align-items:center;gap:10px;border:none;background:none;font-family:inherit;font-weight:700;font-size:21px;color:#543740;cursor:pointer;padding:0}
+.dock{position:absolute;top:15px;bottom:auto;left:auto;right:max(32px,calc(50% - 508px));transform:none;width:560px;padding:9px}
+.nav{display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:600;height:38px;border-radius:18px}
+.nav.pink{background:#ffedf1}.icon{margin:0}
+.home{max-width:1080px;padding:8px 32px 40px;display:grid;grid-template-columns:1fr 1.12fr;gap:20px 28px;align-items:center}
+.home .top,.home .target{height:60px;font-size:15px}
+.home .hero{height:clamp(390px,58vh,540px);max-height:none;margin:0;flex-direction:column;justify-content:space-evenly;padding:12px 24px 24px}
+.scene{object-fit:cover}.heroPig{height:70%;width:90%}.actions{display:flex;width:100%;gap:14px}.pill{flex:1;height:56px}.white{margin:0}
+.home .grid{height:clamp(390px,58vh,540px);align-content:space-between}
+.home .tile{height:48%;max-height:none;margin:0;font-size:18px;transition:transform .2s}
+.home .art{height:68%;width:75%;max-height:175px}
+.tile:hover,.pill:hover,.btn:hover{transform:translateY(-3px)}
+.studying{min-height:calc(100vh - 88px)}
+}
