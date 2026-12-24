@@ -3,12 +3,14 @@ env.allowRemoteModels=false
 env.localModelPath=new URL('./',self.location).href
 env.backends.onnx.wasm.wasmPaths=env.localModelPath
 env.backends.onnx.wasm.numThreads=1
-let model
-self.onmessage=async({data:{samples}})=>{
+let loading
+self.onmessage=async({data:{samples,warm}})=>{
  try{
-   model ||= await pipeline('automatic-speech-recognition','model',{quantized:true})
+   loading ||= pipeline('automatic-speech-recognition','model',{quantized:true})
+   const model=await loading
+   if(warm)return
    postMessage({busy:true})
-   const result=await model(samples,{chunk_length_s:25,stride_length_s:4,return_timestamps:false})
+   const result=await model(samples,{chunk_length_s:samples.length<=480000?0:30,stride_length_s:3,return_timestamps:false})
    postMessage({text:result.text.trim()})
- }catch(e){console.error(e);postMessage({error:true})}
+ }catch(e){loading=null;if(!warm)postMessage({error:true})}
 }

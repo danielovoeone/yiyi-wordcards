@@ -1,3 +1,26 @@
+// Keep a single local recognizer warm between answers. Aborted jobs never return to the pool.
+let spareRecognizer,releaseTimer
+function releaseRecognizer(w){
+ clearTimeout(releaseTimer)
+ if(spareRecognizer&&spareRecognizer!==w)spareRecognizer.terminate()
+ spareRecognizer=w
+ w.onmessage=null
+ w.onerror=()=>{if(spareRecognizer===w){w.terminate();spareRecognizer=null}}
+ releaseTimer=setTimeout(()=>{if(spareRecognizer===w){w.terminate();spareRecognizer=null}},300000)
+}
+function getRecognizer(){
+ clearTimeout(releaseTimer)
+ const w=spareRecognizer||new Worker('speech/worker.js?v=warm8',{type:'module'})
+ spareRecognizer=null
+ return w
+}
+function warmRecognizer(){
+ try{
+   const w=getRecognizer()
+   releaseRecognizer(w)
+   w.postMessage({warm:true})
+ }catch{}
+}
 let currentTake
 const takeCache=new Map()
 function storeTake(id,value){
@@ -30,7 +53,7 @@ function makeRecorder(id,set,index,practice){
  const box=document.createElement('section')
  box.className='voiceBox'
  box.innerHTML=`<div class="line"><button class="recordAnswer">开始录音</button><time hidden>00:00</time></div>
- <audio controls playsinline hidden></audio>
+ <audio playsinline hidden></audio>
  <div class="voiceState" role="status"></div>
  <details class="voiceEdit"><summary>文字作答</summary>
  <textarea lang="en" rows="3" aria-label="我的回答"></textarea>
@@ -39,6 +62,8 @@ function makeRecorder(id,set,index,practice){
  <div class="feedback" hidden aria-live="polite"><b></b><div></div><details><summary>参考答案</summary><p></p></details></div>`
  const el=q=>box.querySelector(q)
  const record=el('.recordAnswer'),audio=el('audio'),status=el('.voiceState'),field=el('textarea'),feedback=el('.feedback'),remove=el('.removeVoice'),retry=el('.retryVoice'),time=el('time')
+ const player=playbackBar(audio,"我的录音")
+ audio.after(player);player.hidden=true
  let take={},rec,tick,worker,url,dead=false,version=0,pending=false
  const clock=n=>time.textContent=[Math.floor(n/60),n%60].map(k=>String(k).padStart(2,'0')).join(':')
  function save(){
@@ -61,12 +86,13 @@ function makeRecorder(id,set,index,practice){
  function render(){
    time.hidden=true;el('.voiceEdit').hidden=false
    if(url)URL.revokeObjectURL(url)
-   audio.hidden=retry.hidden=!take.blob
+   player.hidden=retry.hidden=!take.blob
    if(take.blob)audio.src=url=URL.createObjectURL(take.blob)
    else audio.removeAttribute('src')
    remove.hidden=!take.blob&&!take.text
    field.value=take.text||''
    record.textContent=take.blob?'重新录音':'开始录音'
+   player.setSeconds(take.seconds||0)
    clock(take.seconds||0)
    grade()
  }
@@ -111,12 +137,12 @@ function makeRecorder(id,set,index,practice){
      const ctx=new OfflineAudioContext(1,1,16000)
      const buf=await ctx.decodeAudioData(await take.blob.arrayBuffer())
      if(dead||run!==version)return
-     const samples=buf.getChannelData(0)
+     const samples=buf.getChannelData(0).slice()
      let power=0
      for(const v of samples)power+=v*v
      if(samples.length<4800||Math.sqrt(power/samples.length)<0.002)return fail('没听清，请重录。')
      status.textContent='批改中…'
-     worker=new Worker('speech/worker.js',{type:'module'})
+     worker=getRecognizer()
      const onError=()=>fail('识别失败，请重试。')
      worker.onerror=onError
      worker.onmessage=({data})=>{
@@ -124,12 +150,13 @@ function makeRecorder(id,set,index,practice){
        if(data.busy){status.textContent='批改中…';return}
        if(data.error)return onError()
        if(!data.text||/^\s*[[(].*[\])]\s*$/.test(data.text))return fail('没听清，请重录。')
+       releaseRecognizer(worker);worker=null
        cancel()
        take.text=field.value=data.text;take.manual=false
        save();grade()
        status.textContent=''
      }
-     worker.postMessage({samples})
+     worker.postMessage({samples},[samples.buffer])
      setTimeout(()=>{if(version===run)onError()},180000)
    }catch{fail('识别失败，请重试。')}
  }
@@ -170,14 +197,15 @@ function makeRecorder(id,set,index,practice){
        resetButtons()
        const blob=new Blob(chunks,{type:rec.mimeType||chunks[0]?.type})
        if(!blob.size){record.classList.remove('live');render();status.textContent='没有录到声音，请重试。';return}
-       take={blob,seconds:Math.round((Date.now()-start)/1000)}
+       take={blob,seconds:(Date.now()-start)/1000}
        save()
        if(dead)return
        render();record.classList.remove('live');recognize()
      }
      rec.start()
+     warmRecognizer()
      time.hidden=false;el('.voiceEdit').hidden=true
-     audio.hidden=feedback.hidden=true
+     player.hidden=feedback.hidden=true
      retry.disabled=remove.disabled=field.disabled=el('.remark').disabled=true
      record.classList.add('live')
      record.textContent='停止录音'

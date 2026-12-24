@@ -32,6 +32,7 @@ function Page(config){
   root.replaceChildren(draw(renderWxml(page.data)))
   prepareReading(page.data)
   mountRecorder(page.data)
+  if(page.data.playing&&page.player?.bar)root.querySelector('[data-a=play]')?.after(page.player.bar)
   if(page.data.page===1)renderPig(page.data)
   if(page.data.page===4)renderBackup()
   if(focused||root.querySelector('[autofocus]')){let el=root.querySelector('input');if(el){el.focus({preventScroll:true});if(el.type!=='number')el.setSelectionRange(pos,pos)}}
@@ -44,5 +45,13 @@ wx.pickAvatar=cb=>{
  const f=document.createElement('input');f.type='file';f.accept='image/*'
  f.onchange=()=>{if(!f.files.length)return;const img=new Image();img.onload=()=>{let c=document.createElement('canvas'),w=Math.min(img.width,img.height);c.width=c.height=320;c.getContext('2d').drawImage(img,(img.width-w)/2,(img.height-w)/2,w,w,0,0,320,320);cb(c.toDataURL('image/jpeg',.9));URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f.files[0])};f.click()
 }
-wx.createInnerAudioContext=()=>{let a=new Audio();return {onEnded:f=>a.onended=f,onError:f=>a.onerror=f,seek:n=>a.currentTime=n,play:()=>a.play().catch(()=>a.onerror()),destroy:()=>{a.pause();a.onended=null},set src(v){a.src=v.slice(1)}}}
+wx.createInnerAudioContext=()=>{
+ const a=new Audio()
+ const bar=playbackBar(a,'示范录音')
+ return {bar,onEnded:f=>a.onended=f,onError:f=>a.onerror=f,seek:n=>a.currentTime=n,
+   play:()=>a.play().catch(()=>a.onerror?.()),
+   destroy:()=>{a.pause();a.onended=a.onerror=null;bar.remove()},
+   set src(v){a.src=v.slice(1)}
+ }
+}
 addEventListener('scroll',()=>page.onPageScroll({scrollTop:scrollY}))

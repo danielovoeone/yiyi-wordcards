@@ -98,3 +98,9 @@ button{display:flex;align-items:center;gap:10px;border:none;background:none;font
 .savePanel .line{gap:10px}
 .savePanel button{display:block;flex:1;background:#ffebf0;color:#9b2950;border:0;border-radius:22px;font-size:16px;font-weight:600;min-height:44px;cursor:pointer}
 .savePanel button:first-child{background:#b9315a;color:#fff}
+.playback:not([hidden]){display:flex;gap:10px;align-items:center;background:#fff1f4;margin:10px 0;border-radius:22px;padding:4px 12px 4px 4px;color:#6e3448}
+.playback button{flex:none;border:0;cursor:pointer;display:grid;place-items:center;color:white;background:#bc345d;border-radius:50%;width:40px;height:40px;padding:0;font-size:14px}
+.playback input{min-width:0;width:0;flex:1;appearance:none;cursor:pointer;height:34px;margin:0;background:linear-gradient(to right,#c53664 var(--played),#efd3dd var(--played)) center / 100% 5px no-repeat}
+.playback input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:#bc345d;border-radius:50%}
+.playback input::-moz-range-thumb{width:14px;height:14px;background:#bc345d;border:0;border-radius:50%}
+.playback output{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
