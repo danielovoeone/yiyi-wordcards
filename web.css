@@ -82,3 +82,15 @@ button{display:flex;align-items:center;gap:10px;border:none;background:none;font
 .feedback b{color:#97314c;font-size:17px}
 .feedback[data-good=true] b{color:#187355}
 .feedback p{margin:0;white-space:pre-line}
+.pigProgress,.appleStock{font-size:14px;color:#73535f}
+.pigProgress{max-width:420px;margin:0 auto}
+.pigTitle{display:inline-block;margin:8px auto 14px;background:#ffe9ee;color:#a62f53;border-radius:20px;font-size:16px;font-weight:650;padding:5px 15px}
+.pigProgress progress{display:block;width:100%;height:9px;border:0;border-radius:8px;background:#f9e7eb;overflow:hidden;appearance:none;margin:7px auto}
+.pigProgress progress::-webkit-progress-bar{background:#f9e7eb}
+.pigProgress progress::-webkit-progress-value{background:#f57196;border-radius:8px}
+.pigProgress progress::-moz-progress-bar{background:#f57196}
+.appleStock{margin:15px auto 9px}
+.feedActions{display:flex;gap:10px;max-width:420px;margin:auto}
+.feedActions button{display:block;flex:1;border:0;background:#ffedf1;color:#a02a50;font-size:16px;font-weight:600;padding:12px 4px;border-radius:24px;cursor:pointer}
+.feedActions button:last-child{color:white;background:#c33861}
+.feedActions button:disabled{background:#f5eff1;color:#846f77;cursor:default}

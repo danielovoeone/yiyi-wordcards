@@ -268,7 +268,16 @@ Page({
    case 'date':if(v)this.daily(v);return
    case 'filter':return this.go(3,{filter:p===3&&x.filter===n?0:n,search:p===3?x.search:''})
    case 'wear':{const pick=wardrobe().find(c=>c.id===n);if(!pick||pick.need>known().length)return toast('再背 '+(pick.need-known().length)+' 个新词解锁')}d.wear=n;save();this.setData({wear:n});return
-   case 'feed':if(!d.food)return toast('背词就能得到苹果');d.food--;d.fed=(d.fed||0)+1;save();this.setData({food:d.food,growth:growth()});toast('♥ '+d.name+' 吃掉了一颗苹果');return
+   case 'feed':{
+    if(!d.food)return toast('背词就能得到苹果')
+    const amount=v==='all'?d.food:1
+    d.food-=amount
+    d.fed=(d.fed||0)+amount
+    save()
+    this.setData({food:d.food,growth:growth()})
+    toast('吃掉了 '+amount+' 颗苹果 · 成长值 +'+amount)
+    return
+   }
    case 'rename':return wx.showModal({title:'给小猪取名',editable:true,placeholderText:d.name,success:r=>{if(r.confirm&&r.content&&r.content.trim()){d.name=r.content.trim().slice(0,10);save();this.setData({name:d.name})}}})
    case 'pet':return toast('♥ '+d.name+' 喜欢你')
    case 'unit':return this.setData({unit:n})
@@ -280,3 +289,31 @@ Page({
 }
 
 register('')
+function renderPig({count,food,level,growth}){
+ const ranks=[[0,'奶糖'],[10,'萌芽'],[20,'好奇'],[30,'勤奋'],[40,'聪明'],[50,'闪光'],[60,'勇敢'],[70,'灵感'],[80,'智慧'],[90,'星光'],[100,'阅读家'],[150,'探险家'],[200,'词汇达人'],[300,'故事家'],[500,'学霸'],[800,'冒险家'],[1000,'千词'],[1500,'博学'],[2000,'翻译官'],[3000,'语言大师'],[4000,'星际学者'],[5000,'传奇'],[words.length,'满贯']]
+ let index=0; while(ranks[index+1]&&count>=ranks[index+1][0])index++
+ const [min,title]=ranks[index],next=ranks[index+1]
+ const single=root.querySelector('[data-a="feed"]')
+ const badge=document.createElement('div')
+ badge.className='pigProgress'
+ badge.innerHTML=`<div class="pigTitle">Lv.${level}　${title}小猪</div>
+ <div class="line"><span>已背 ${count} 词</span><span>成长值 ${growth}</span></div>
+ <progress aria-label="头衔进度" value="${next?count-min:1}" max="${next?next[0]-min:1}"></progress>
+ <div>${next?'再背 '+(next[0]-count)+' 词，解锁「'+next[1]+'小猪」':'已解锁全部头衔'}</div>`
+ single.previousElementSibling.replaceWith(badge)
+ const buttons=document.createElement('div')
+ buttons.className='feedActions'
+ single.before(buttons)
+ buttons.innerHTML=`<button data-a="feed">喂 1 颗</button><button data-a="feed" data-v="all">全部喂食</button>`
+ for(const btn of buttons.children){
+   btn.disabled=!food
+   btn.onclick=event=>page.tap(event)
+ }
+ single.className='appleStock'
+ single.textContent='🍎 剩余 '+food+' 颗　·　已喂 '+(d.fed||0)+' 颗'
+ single.removeAttribute('data-a')
+ single.removeAttribute('role')
+ single.removeAttribute('tabindex')
+ single.onclick=single.onkeydown=null
+ buttons.before(single)
+}

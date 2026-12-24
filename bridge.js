@@ -32,6 +32,7 @@ function Page(config){
   root.replaceChildren(draw(renderWxml(page.data)))
   prepareReading(page.data)
   mountRecorder(page.data)
+  if(page.data.page===1)renderPig(page.data)
   if(focused||root.querySelector('[autofocus]')){let el=root.querySelector('input');if(el){el.focus({preventScroll:true});if(el.type!=='number')el.setSelectionRange(pos,pos)}}
  }
  page.onLoad()
