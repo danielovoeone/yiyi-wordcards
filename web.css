@@ -50,3 +50,16 @@ button{display:flex;align-items:center;gap:10px;border:none;background:none;font
 .audioError{font-size:13px;color:#b93754}
 .lookupCard.tight:not(.expanded) small{display:none}
 .lookupCard:not(.expanded) .translation{white-space:nowrap}
+.readerHeader{position:sticky;top:env(safe-area-inset-top,0px);background:#fff6f8;z-index:12;height:54px;border-radius:14px;gap:3px}
+.readerHeader .title{margin-right:auto;font-size:16px}
+.translateTools{display:flex;gap:4px;margin-right:4px}
+.translateTools button{display:block;background:white;border:1px solid #f2cdd8;border-radius:12px;color:#913452;font-family:inherit;font-size:14px;font-weight:600;padding:0 10px;min-height:38px;cursor:pointer}
+.translateTools button[aria-pressed=true]{background:#a82d56;color:white;border-color:#a82d56}
+.translateHint{font-size:13px;color:#77525e;margin:12px auto}
+.reading.chineseText{font-family:inherit;font-size:17px;text-align:left}
+.reading.sentenceList{margin:0;text-align:left}
+.sentenceRow{display:block;width:100%;text-align:left;background:none;font:inherit;line-height:1.65;color:#392b31;cursor:pointer;padding:12px 9px;border:0;border-bottom:1px solid #eadde1;border-radius:0;overflow-wrap:anywhere}
+.sentenceRow[aria-expanded=true]{background:#fff1f5;box-shadow:inset 3px 0 #d85881;border-radius:8px}
+.sentenceRow span[lang]:not([hidden]){display:block;font:16px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;margin-top:7px;color:#872947}
+@media(hover:hover){.sentenceRow:hover{background:#fff5f7}}
+@media(max-width:360px){.translateTools button{padding:0 6px}.readerHeader .back{width:26px}}

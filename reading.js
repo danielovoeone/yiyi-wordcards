@@ -113,4 +113,80 @@ function prepareReading(state){
       return el
     }))
   }
+  setupTranslation(state.book.id)
+}
+
+function setupTranslation(id){
+  const source=books[id].paras
+  const rows=articleChinese[id]
+  const original=[...root.querySelectorAll('.reading')]
+  const toolbar=document.createElement('div')
+  toolbar.className='translateTools'
+  toolbar.innerHTML='<button type="button" aria-pressed="false">全文翻译</button><button type="button" aria-pressed="false">逐句翻译</button>'
+  const header=root.querySelector('.header')
+  header.classList.add('readerHeader')
+  header.lastElementChild.replaceWith(toolbar)
+  const [full,each]=toolbar.children
+  const hint=document.createElement('div')
+  hint.className='translateHint'
+  hint.hidden=true
+  original[0].before(hint)
+  let mode='original'
+  const opened=new Set()
+  let visible=original
+  function change(next){
+    dismissWord()
+    const edge=header.getBoundingClientRect().bottom
+    const anchor=visible.findIndex(p=>p.getBoundingClientRect().bottom>edge)
+    const top=visible[anchor]?.getBoundingClientRect().top
+    mode=mode===next?'original':next
+    full.setAttribute('aria-pressed',mode==='full')
+    each.setAttribute('aria-pressed',mode==='each')
+    full.textContent=mode==='full'?'返回原文':'全文翻译'
+    each.textContent=mode==='each'?'退出逐句':'逐句翻译'
+    hint.hidden=mode==='original'
+    hint.textContent=mode==='each'?'轻点英文句子，展开或收起中文译文 · 机器翻译仅供参考':'中文全文 · 机器翻译仅供参考'
+    visible=visible.map((old,i)=>{
+      let block=original[i]
+      if(mode!=='original'){
+        block=document.createElement('div')
+        block.className='reading '+(mode==='each'?'sentenceList':'chineseText')
+        if(mode==='full')block.textContent=rows[i].map(pair=>pair[1]).join('')
+        else{
+          let offset=0
+          for(const [length,zh] of rows[i]){
+            const key=i+'-'+offset
+            const line=document.createElement('button')
+            line.type='button'
+            line.className='sentenceRow'
+            const en=document.createElement('span')
+            en.textContent=source[i].slice(offset,offset+length).trim()
+            offset+=length
+            const translation=document.createElement('span')
+            translation.lang='zh-CN'
+            translation.textContent=zh
+            line.append(en,translation)
+            function sync(){
+              line.setAttribute('aria-expanded',opened.has(key))
+              translation.hidden=!opened.has(key)
+            }
+            sync()
+            line.onclick=()=>{
+              if(opened.has(key))opened.delete(key)
+              else opened.add(key)
+              sync()
+            }
+            block.append(line)
+          }
+        }
+      }
+      if(old!==block)old.replaceWith(block)
+      return block
+    })
+    if(anchor>=0&&scrollY>0&&top<edge+20){
+      scrollBy(0,visible[anchor].getBoundingClientRect().top-edge-8)
+    }
+  }
+  full.onclick=()=>change('full')
+  each.onclick=()=>change('each')
 }
