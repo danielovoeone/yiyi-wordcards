@@ -33,6 +33,7 @@ function Page(config){
   prepareReading(page.data)
   mountRecorder(page.data)
   if(page.data.page===1)renderPig(page.data)
+  if(page.data.page===4)renderBackup()
   if(focused||root.querySelector('[autofocus]')){let el=root.querySelector('input');if(el){el.focus({preventScroll:true});if(el.type!=='number')el.setSelectionRange(pos,pos)}}
  }
  page.onLoad()

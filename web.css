@@ -94,3 +94,7 @@ button{display:flex;align-items:center;gap:10px;border:none;background:none;font
 .feedActions button{display:block;flex:1;border:0;background:#ffedf1;color:#a02a50;font-size:16px;font-weight:600;padding:12px 4px;border-radius:24px;cursor:pointer}
 .feedActions button:last-child{color:white;background:#c33861}
 .feedActions button:disabled{background:#f5eff1;color:#846f77;cursor:default}
+.savePanel p{font-size:14px;line-height:1.6;color:#75505d;text-align:left;margin:10px 0}
+.savePanel .line{gap:10px}
+.savePanel button{display:block;flex:1;background:#ffebf0;color:#9b2950;border:0;border-radius:22px;font-size:16px;font-weight:600;min-height:44px;cursor:pointer}
+.savePanel button:first-child{background:#b9315a;color:#fff}
