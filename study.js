@@ -50,7 +50,7 @@ function logWord(i,g,quiz=false){
  if(entry.rank===0)stat.m--
  if(rank===0)stat.m++
  entry.rank=rank
- if(pass&&!quiz&&g!==3)d.food++
+ if(pass&&g!==3){d.food++;toast('🍎 +1 苹果')}
  if(level()>before&&level()%5===0&&!d.gifts.includes(level())){d.gifts.push(level());d.food+=5;}
  save()
  return !old&&milestones.find(m=>m.n===known().length)
