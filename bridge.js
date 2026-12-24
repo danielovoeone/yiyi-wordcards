@@ -29,6 +29,7 @@ function Page(config){
   const focused=document.activeElement.tagName==='INPUT',pos=focused?document.activeElement.selectionStart:0
   Object.assign(page.data,patch)
   root.replaceChildren(draw(renderWxml(page.data)))
+  prepareReading(page.data)
   if(focused||root.querySelector('[autofocus]')){let el=root.querySelector('input');if(el){el.focus({preventScroll:true});if(el.type!=='number')el.setSelectionRange(pos,pos)}}
  }
  page.onLoad()

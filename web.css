@@ -27,3 +27,16 @@ button{display:flex;align-items:center;gap:10px;border:none;background:none;font
 .tile:hover,.pill:hover,.btn:hover{transform:translateY(-3px)}
 .studying{min-height:calc(100vh - 88px)}
 }
+.reading{font-size:18px;line-height:1.95;overflow-wrap:anywhere}
+.reading .lookupWord{display:inline;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;border-radius:4px}
+.reading .lookupWord.pink{color:#c04368}
+.reading .lookupWord:is(:hover,.selectedWord){background:#ffdae5;color:#942348}
+.notes{margin-top:22px}.notes b{display:block;margin-bottom:5px;color:#af385b}
+.lookupCard{position:fixed;z-index:45;width:min(330px,calc(100vw - 20px));background:white;border:1px solid #f4d9e0;border-radius:20px;box-shadow:0 9px 34px #6e284330;padding:13px 16px 17px;max-height:46vh;overflow:auto}
+.lookupCard strong{flex:1;overflow-wrap:anywhere;font-size:21px}
+.lookupCard button{display:grid;place-items:center;border:0;color:#be385d;background:#fff2f5;border-radius:50%;width:38px;height:38px;padding:0;margin-left:5px;cursor:pointer;font-size:23px;flex:none}
+.lookupCard button[hidden]{display:none}
+.lookupCard .playing{color:white;background:#db507a}
+.lookupCard small{color:#876673;font-size:15px}
+.translation{line-height:1.55;margin-top:7px}
+.audioError{font-size:13px;color:#b93754}
