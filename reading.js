@@ -31,6 +31,9 @@ function positionWord(){
   if(!selectedWord)return
   const r=selectedWord.getBoundingClientRect()
   if(r.bottom<0 || r.top>innerHeight)return dismissWord()
+  card.classList.remove("tight")
+  const meaning=definition.querySelector(".translation")
+  if(meaning.clientWidth<Math.min(84,meaning.scrollWidth))card.classList.add("tight")
   const w=card.offsetWidth,h=card.offsetHeight
   card.style.left=Math.max(10,Math.min(innerWidth-w-10,r.left+(r.width-w)/2))+'px'
   card.style.top=(r.bottom+h+18<innerHeight?r.bottom+8:Math.max(8,r.top-h-8))+'px'

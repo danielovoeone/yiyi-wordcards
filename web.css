@@ -34,19 +34,19 @@ button{display:flex;align-items:center;gap:10px;border:none;background:none;font
 .notes{margin-top:22px}.notes b{display:block;margin-bottom:5px;color:#af385b}
 .lookupCard{position:fixed;z-index:45;width:max-content;max-width:min(490px,calc(100vw - 20px));background:white;border:1px solid #f4d9e0;border-radius:14px;box-shadow:0 4px 16px #6e284325;padding:4px 5px 4px 11px;max-height:46vh;overflow:auto}
 .lookupCard button{border:0;background:none;cursor:pointer;padding:0;font:inherit;color:inherit}
-.lookupCard .definition{display:flex;align-items:center;gap:7px;min-width:0;text-align:left;font-size:14px;line-height:1.45;white-space:nowrap;margin-right:5px}
+.lookupCard .definition{display:flex;align-items:center;gap:7px;min-width:0;text-align:left;font-size:16px;line-height:1.45;white-space:nowrap;margin-right:5px}
 .definition>*{overflow:hidden;text-overflow:ellipsis}
 .definition strong,.definition small{flex-shrink:0;max-width:min(120px,26vw)}
-.definition small{font-size:12px;color:#86616e}
+.definition small{font-size:14px;color:#634452}
 .definition small:empty{display:none}
-.translation{color:#99334f}
+.translation{font-weight:550;color:#842441}
 .lookupCard.expanded .definition{display:block;white-space:normal;overflow-wrap:anywhere}
 .expanded .definition>*{display:inline;margin-right:6px}
 .lookupCard button:not(.definition){display:grid;place-items:center;color:#be385d;border-radius:50%;width:32px;height:32px;font-size:20px;flex:none}
 .lookupCard button[hidden]{display:none}
-.lookupCard svg{width:18px;height:18px}
+.lookupCard svg{width:20px;height:20px}
 .lookupCard button:not(.definition):hover{background:#fff0f4}
 .lookupCard button.playing:not(.definition){color:white;background:#db507a}
 .audioError{font-size:13px;color:#b93754}
-@media(max-width:360px){.lookupCard:not(.expanded) small{display:none}}
+.lookupCard.tight:not(.expanded) small{display:none}
 .lookupCard:not(.expanded) .translation{white-space:nowrap}
