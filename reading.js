@@ -2,12 +2,16 @@ const card = document.createElement('aside')
 card.className = 'lookupCard'
 card.setAttribute('aria-label','单词释义')
 card.hidden = true
-card.innerHTML = `<div class="line"><strong></strong>
+card.innerHTML = `<div class="line"><button class="definition" aria-expanded="false" title="展开或收起释义"><strong></strong><small></small><span class="translation"></span></button>
 <button aria-label="播放发音" title="播放发音"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
 <button aria-label="收藏"></button><button aria-label="关闭">×</button></div>
-<small></small><div class="translation"></div><div class="audioError" role="status"></div>`
+<div class="audioError" role="status"></div>`
 document.body.append(card)
-const [speak,star,closeCard] = card.querySelectorAll('button')
+const [definition,speak,star,closeCard] = card.querySelectorAll('button')
+definition.onclick=()=>{
+  definition.setAttribute('aria-expanded',String(card.classList.toggle('expanded')))
+  positionWord()
+}
 let selectedWord, recording
 function dismissWord(){
   recording?.pause()
@@ -37,6 +41,8 @@ function showWord(el,term,id,gloss){
   const same=selectedWord===el
   dismissWord()
   if(same)return
+  card.classList.remove('expanded')
+  definition.setAttribute('aria-expanded','false')
   selectedWord=el
   el.classList.add('selectedWord')
   const entry=words[id]
